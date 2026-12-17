@@ -11,6 +11,7 @@ import SignUp from "./pages/SignUp/SignUp";
 import JobDetail from "./pages/JobDetail/JobDetail";
 import Contact from "./pages/Contact/Contact";
 import ViewProfile from "./pages/ViewProfile/ViewProfile";
+import Applications from "./pages/Applications/Applications";
 const ScrollToTopOnRouteChange = () => {
   const { pathname } = useLocation();
 
@@ -85,6 +86,7 @@ const App = () => {
         <Route path="/contact" element={<Contact />} />
 
         <Route path="/saved" element={<Saved />} />
+        <Route path="/applications" element={<Applications />} />
       </Routes>
 
       <ScrollToTopButton />

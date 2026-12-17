@@ -1444,25 +1444,26 @@ export const navbarStyles = {
         : "bg-linear-to-r from-blue-50 to-indigo-50 py-5"
     }`,
 
-  container: "container font-mono mx-auto px-4 lg:px-8",
-  flexContainer: "flex items-center justify-between",
+  container: "container font-mono mx-auto px-4 lg:px-6 xl:px-8",
+  flexContainer: "flex min-w-0 items-center justify-between gap-3",
 
   // ==================== Logo Section ====================
-  logoSection: "flex items-center space-x-3 group cursor-pointer",
+  logoSection: "flex shrink-0 items-center space-x-2 xl:space-x-3 group cursor-pointer",
   logoWrapper: "relative shrink-0",
   logoImage: "object-cover rounded-full",
 
   logoTextContainer: "flex flex-col leading-4",
   logoTitle:
-    "text-xl md:text-2xl xl:text-2xl lg:text-sm font-bold bg-linear-to-r from-blue-400 to-indigo-700 bg-clip-text text-transparent",
+    "whitespace-nowrap text-xl md:text-2xl lg:text-lg xl:text-2xl font-bold bg-linear-to-r from-blue-400 to-indigo-700 bg-clip-text text-transparent",
   logoSubtitle: "text-[10px] sm:text-xs text-gray-500 flex items-center gap-1",
 
   // ==================== Desktop Navigation ====================
-  desktopNav: "hidden lg:flex items-center space-x-1",
+  desktopNav:
+    "navbar-scroll hidden min-w-0 flex-1 items-center justify-start gap-1 overflow-x-auto px-2 lg:flex",
 
-  navItemContainer: "relative",
+  navItemContainer: "relative shrink-0",
   navButton: (active) =>
-    `flex items-center lg:text-sm xl:text-lg cursor-pointer space-x-2 px-4 md:px-5 py-2 md:py-3 rounded-xl transition-all duration-300 text-sm md:text-base ${
+    `flex items-center whitespace-nowrap cursor-pointer space-x-1.5 px-2.5 py-2 text-xs rounded-xl transition-all duration-300 xl:space-x-2 xl:px-4 xl:py-3 xl:text-sm ${
       active
         ? "text-blue-600 bg-blue-50 shadow-inner"
         : "text-gray-600 hover:text-blue-600 hover:bg-blue-50/50"
@@ -1481,7 +1482,7 @@ export const navbarStyles = {
     }`,
 
   // ==================== Right Actions ====================
-  desktopActions: "hidden lg:flex items-center space-x-4",
+  desktopActions: "hidden shrink-0 items-center space-x-4 lg:flex",
   actionInner: "flex items-center space-x-3",
 
   loginButton:
@@ -1561,6 +1562,14 @@ export const navbarStyles = {
 
   // ==================== Global CSS ====================
   globalStyles: `
+    .navbar-scroll {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      overscroll-behavior-inline: contain;
+    }
+    .navbar-scroll::-webkit-scrollbar {
+      display: none;
+    }
     @keyframes border-pulse {
       0% {
         box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4);

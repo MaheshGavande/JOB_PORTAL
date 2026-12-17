@@ -14,6 +14,7 @@ import {
   ChevronUp,
   User,
   UserPen,
+  ClipboardList,
 } from "lucide-react";
 import logo from "../../assets/logo.png";
 import { navbarStyles as s } from "../../assets/dummyStyles";
@@ -29,6 +30,12 @@ const navItems = [
   },
   { id: "roles", label: "Roles", path: "/roles", icon: <UserCog size={18} /> },
   { id: "saved", label: "Saved", path: "/saved", icon: <Bookmark size={18} /> },
+  {
+    id: "applications",
+    label: "Applications",
+    path: "/applications",
+    icon: <ClipboardList size={18} />,
+  },
   {
     id: "contact",
     label: "Contact",
