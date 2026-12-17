@@ -89,3 +89,45 @@ export const getUserApplications = async (req, res) => {
         return res.status(500).json({ success: false, message: "Server error" });
     }
 }
+
+// Cancel a user's pending application
+export const cancelApplication = async (req, res) => {
+    try {
+        const applicationId = req.params.applicationId;
+        const userId = req.user.id;
+
+        if (!applicationId) {
+            return res.status(400).json({ success: false, message: "Application ID is required" });
+        }
+
+        const application = await Application.findOne({
+            _id: applicationId,
+            user: userId,
+        }).populate("job");
+
+        if (!application) {
+            return res.status(404).json({
+                success: false,
+                message: "Application not found",
+            });
+        }
+
+        if (application.status !== "pending") {
+            return res.status(400).json({
+                success: false,
+                message: `Cannot cancel an application with status "${application.status}"`,
+            });
+        }
+
+        await Application.deleteOne({ _id: applicationId, user: userId });
+
+        return res.status(200).json({
+            success: true,
+            message: "Application cancelled successfully",
+            jobId: application.job?._id || application.job,
+        });
+    } catch (error) {
+        console.error("Error cancelling application:", error);
+        return res.status(500).json({ success: false, message: "Server error" });
+    }
+};
