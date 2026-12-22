@@ -519,7 +519,7 @@ export const careerPageStyles = {
 export const companyPageStyles = {
   // Container styles
   container:
-    "min-h-screen font-[pacifico] bg-linear-to-br from-gray-50 to-blue-50 p-6 md:p-10 overflow-x-hidden",
+    "font-[pacifico] bg-linear-to-br from-gray-50 to-blue-50 p-6 md:p-10 overflow-x-hidden",
   innerContainer: "max-w-7xl mx-auto px-4",
 
   // Header styles
@@ -561,7 +561,7 @@ export const companyPageStyles = {
   emptyStateText: "text-gray-500 mb-6",
 
   // Questions grid styles
-  questionsGrid: "grid grid-cols-1 sm:grid-cols-2 gap-6",
+  questionsGrid: "grid grid-cols-1 sm:grid-cols-2 items-start gap-6",
 
   // Question card styles
   questionCard:
@@ -1029,12 +1029,12 @@ export const footerStyles = {
 export const interviewQuestionsStyles = {
   // ==================== Page Container ====================
   pageContainer:
-    "min-h-screen font-mono bg-linear-to-br from-blue-50 to-purple-50 p-4 sm:p-6 md:p-8 lg:p-10",
+    "font-mono bg-linear-to-br from-blue-50 to-purple-50 p-4 sm:p-6 md:p-8 lg:p-10",
   innerContainer: "max-w-8xl mx-auto",
 
   // ==================== Grid Layout ====================
   mainGrid:
-    "grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-2 gap-8",
+    "grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-2 items-start gap-8",
 
   // ==================== Section ====================
   section: "mt-6 md:mt-8",
@@ -1048,9 +1048,9 @@ export const interviewQuestionsStyles = {
 
   // ==================== Card Grids ====================
   companiesGrid:
-    "grid grid-cols-1 xl:grid-cols-2 lg:grid-cols-1 sm:grid-cols-2 gap-4",
+    "grid grid-cols-1 xl:grid-cols-2 lg:grid-cols-1 sm:grid-cols-2 items-start gap-4",
   rolesGrid:
-    "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 lg:grid-cols-1 gap-4",
+    "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 lg:grid-cols-1 items-start gap-4",
 
   // ==================== Loading Spinner ====================
   loadingContainer: "min-h-[400px] flex items-center justify-center",
@@ -1614,7 +1614,7 @@ export const navbarStyles = {
 export const rolePageStyles = {
   // Container styles
   container:
-    "min-h-screen font-[pacifico] bg-linear-to-br from-indigo-50/50 via-white to-purple-50/50",
+    "font-[pacifico] bg-linear-to-br from-indigo-50/50 via-white to-purple-50/50",
   innerContainer:
     "mx-auto max-w-full sm:max-w-3xl md:max-w-5xl lg:max-w-6xl xl:max-w-7xl px-4 py-10 sm:px-6 lg:px-8",
 
@@ -1650,7 +1650,7 @@ export const rolePageStyles = {
   emptyStateText: "mt-4 text-base sm:text-lg text-gray-600",
 
   // Questions grid styles
-  questionsGrid: "grid grid-cols-1 md:grid-cols-2 gap-6",
+  questionsGrid: "grid grid-cols-1 md:grid-cols-2 items-start gap-6",
 
   // Question card styles
   questionCard:
