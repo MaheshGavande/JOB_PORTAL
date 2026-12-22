@@ -427,7 +427,7 @@ const RoleQuestionPage = () => {
 
   return (
     <div className={s.pageContainer}>
-      <style jsx>{`
+      <style>{`
         @keyframes fadeInUp {
           from {
             opacity: 0;
