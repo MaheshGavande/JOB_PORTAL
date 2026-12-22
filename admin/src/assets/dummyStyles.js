@@ -257,6 +257,8 @@ export const dashboardStyles = {
     "pointer-events-auto bg-linear-to-r from-blue-500 to-indigo-500 text-white cursor-pointer px-4 py-1.5 rounded-full text-xs font-semibold shadow-lg hover:shadow-xl transform transition-all hover:scale-105",
   closeJobBtn:
     "pointer-events-auto bg-linear-to-r from-rose-500 to-pink-500 text-white cursor-pointer px-4 py-1.5 rounded-full text-xs font-semibold shadow-lg hover:shadow-xl transform transition-all hover:scale-105",
+  reactivateJobBtn:
+    "pointer-events-auto bg-linear-to-r from-emerald-500 to-teal-500 text-white cursor-pointer px-4 py-1.5 rounded-full text-xs font-semibold shadow-lg hover:shadow-xl transform transition-all hover:scale-105",
 
   // Empty State
   emptyState:

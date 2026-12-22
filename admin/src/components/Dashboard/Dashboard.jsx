@@ -16,6 +16,44 @@ import {
 import { useNavigate } from "react-router-dom";
 import { dashboardStyles as s, statColors } from "../../assets/dummyStyles";
 
+const fetchDashboardData = async (token) => {
+  const [statsRes, jobsRes] = await Promise.all([
+    fetch(`${API_URL}/api/job/admin/stats`, {
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+    fetch(`${API_URL}/api/job/admin/jobs`, {
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+  ]);
+  const [statsData, jobsData] = await Promise.all([
+    statsRes.json(),
+    jobsRes.json(),
+  ]);
+
+  if (!statsRes.ok || !statsData.success) {
+    throw new Error(statsData.message || "Failed to refresh dashboard stats");
+  }
+  if (!jobsRes.ok || !jobsData.success) {
+    throw new Error(jobsData.message || "Failed to refresh dashboard jobs");
+  }
+
+  return {
+    stats: statsData.stats,
+    jobs: jobsData.jobs.map((j) => ({
+      id: j._id,
+      name: j.companyName,
+      role: j.roleName,
+      location: j.location,
+      category: j.category,
+      logo: j.companyLogo?.startsWith("http")
+        ? j.companyLogo
+        : `${API_URL}${j.companyLogo || ""}`,
+      applicants: j.applicantsCount || 0,
+      status: j.status || "active",
+    })),
+  };
+};
+
 const Dashboard = () => {
   // Filter state
   const [companyFilter, setCompanyFilter] = useState("");
@@ -43,41 +81,9 @@ const Dashboard = () => {
           return;
         }
 
-        // Fetch Stats
-        const statsRes = await fetch(
-          `${API_URL}/api/job/admin/stats`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        );
-        const statsData = await statsRes.json();
-        if (statsData.success) {
-          setDashboardStats(statsData.stats);
-        }
-
-        // Fetch Jobs
-        const jobsRes = await fetch(
-          `${API_URL}/api/job/admin/jobs`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        );
-        const jobsData = await jobsRes.json();
-        if (jobsData.success) {
-          const mappedJobs = jobsData.jobs.map((j) => ({
-            id: j._id,
-            name: j.companyName,
-            role: j.roleName,
-            location: j.location,
-            category: j.category,
-            logo: j.companyLogo?.startsWith("http")
-              ? j.companyLogo
-              : `${API_URL}${j.companyLogo || ""}`,
-            applicants: j.applicantsCount || 0,
-            status: j.status || "active",
-          }));
-          setJobs(mappedJobs);
-        }
+        const { stats, jobs } = await fetchDashboardData(token);
+        setDashboardStats(stats);
+        setJobs(jobs);
       } catch (error) {
         console.error("Error fetching dashboard data:", error);
       } finally {
@@ -118,44 +124,85 @@ const Dashboard = () => {
         },
       });
       const data = await res.json();
-      if (data.success) {
-        setToast({ message: "Job closed successfully!", type: "success" });
-        // Refresh stats and jobs list
-        const statsRes = await fetch(
-          `${API_URL}/api/job/admin/stats`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        );
-        const statsData = await statsRes.json();
-        if (statsData.success) setDashboardStats(statsData.stats);
-
-        const jobsRes = await fetch(
-          `${API_URL}/api/job/admin/jobs`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        );
-        const jobsData = await jobsRes.json();
-        if (jobsData.success) {
-          const mappedJobs = jobsData.jobs.map((j) => ({
-            id: j._id,
-            name: j.companyName,
-            role: j.roleName,
-            location: j.location,
-            category: j.category,
-            logo: j.companyLogo?.startsWith("http")
-              ? j.companyLogo
-              : `${API_URL}${j.companyLogo || ""}`,
-            applicants: j.applicantsCount || 0,
-            status: j.status || "active",
-          }));
-          setJobs(mappedJobs);
-        }
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Failed to close job");
       }
+      setToast({ message: "Job closed successfully!", type: "success" });
     } catch (error) {
       console.error("Error closing job:", error);
-      setToast({ message: "Failed to close job", type: "error" });
+      setToast({
+        message: error.message || "Failed to close job",
+        type: "error",
+      });
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("token");
+      const { stats, jobs: refreshedJobs } = await fetchDashboardData(token);
+      setDashboardStats(stats);
+      setJobs(refreshedJobs);
+    } catch (error) {
+      console.error("Failed to refresh dashboard after closing job:", error);
+      setToast({
+        message: "Job closed, but dashboard refresh failed. Reload the page.",
+        type: "error",
+      });
+    }
+  };
+
+  const handleReactivateJob = (jobId) => {
+    setToast({
+      message:
+        "Reactivate this job? Its posting date will reset and all existing applicant records will be permanently deleted.",
+      type: "confirm",
+      confirm: true,
+      action: "reactivate",
+      jobId,
+    });
+  };
+
+  const handleConfirmReactivate = async () => {
+    const jobId = toast.jobId;
+    setToast(null);
+
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${API_URL}/api/job/${jobId}/reactivate`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Failed to reactivate job");
+      }
+      setToast({
+        message: `Job reactivated. ${data.deletedApplications} applicant records removed.`,
+        type: "success",
+      });
+    } catch (error) {
+      console.error("Error reactivating job:", error);
+      setToast({
+        message: error.message || "Failed to reactivate job",
+        type: "error",
+      });
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("token");
+      const { stats, jobs: refreshedJobs } = await fetchDashboardData(token);
+      setDashboardStats(stats);
+      setJobs(refreshedJobs);
+    } catch (error) {
+      console.error("Failed to refresh dashboard after reactivating job:", error);
+      setToast({
+        message: "Job reactivated, but dashboard refresh failed. Reload the page.",
+        type: "error",
+      });
     }
   };
 
@@ -241,7 +288,11 @@ const Dashboard = () => {
               {toast.confirm && (
                 <div className={s.toastButtonContainer}>
                   <button
-                    onClick={handleConfirmClose}
+                    onClick={
+                      toast.action === "reactivate"
+                        ? handleConfirmReactivate
+                        : handleConfirmClose
+                    }
                     className={s.toastConfirmBtn}
                   >
                     Confirm
@@ -458,12 +509,19 @@ const Dashboard = () => {
                       >
                         View Applicants
                       </button>
-                      {job.status === "active" && (
+                      {job.status === "active" ? (
                         <button
                           onClick={() => handleCloseJob(job.id)}
                           className={s.closeJobBtn}
                         >
                           Close Job
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => handleReactivateJob(job.id)}
+                          className={s.reactivateJobBtn}
+                        >
+                          Reactivate Job
                         </button>
                       )}
                     </div>

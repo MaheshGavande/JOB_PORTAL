@@ -13,6 +13,7 @@ import ListRoleQs from "./pages/ListRoleQs/ListRoleQs";
 import RoleQuestion from "./pages/RoleQuestion/RoleQuestion";
 import ApplicantsPage from "./pages/ApplicantsPage/ApplicantsPage";
 import Login from "./pages/Login/Login";
+import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
 
 export default function App() {
   const location = useLocation();
@@ -63,6 +64,7 @@ export default function App() {
           <Route path="/list/role-questions" element={<ListRoleQs />} />
           <Route path="/applicants" element={<ApplicantsPage />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
           {/* <Route path="/signup" element={<Signup />} /> */}
         </Routes>
       </div>

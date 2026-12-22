@@ -2,6 +2,7 @@ import { API_URL } from "../../config/api";
 // src/pages/Login/Login.jsx
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   Mail,
   Lock,
@@ -174,6 +175,14 @@ const LoginPage = () => {
             <LogIn size={18} className={s.submitIcon} />
             Sign In
           </button>
+          <div className="text-right">
+            <Link
+              to="/forgot-password"
+              className="text-sm font-medium text-blue-600 hover:text-blue-800"
+            >
+              Forgot password?
+            </Link>
+          </div>
         </form>
       </div>
     </div>
