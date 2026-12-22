@@ -1,7 +1,6 @@
 import express from "express";
 import 'dotenv/config'
 import { connectDB } from "./config/db.js";
-
 import cors from "cors";
 import authRouter from "./routes/auth.routes.js";
 import userRouter from "./routes/user.routes.js";

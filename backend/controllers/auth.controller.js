@@ -148,7 +148,7 @@ export const verifyEmail = async (req, res) => {
     }
 }
 
-export const forgotPassword = async (req, res) => {
+const handleForgotPassword = async (req, res, requiredRole = null) => {
     try {
         const { email } = req.body;
         if (!email) {
@@ -158,6 +158,12 @@ export const forgotPassword = async (req, res) => {
         const user = await User.findOne({ email });
         if (!user) {
             return res.status(404).json({ success: false, message: "User with this email not found" });
+        }
+        if (requiredRole && user.role !== requiredRole) {
+            return res.status(403).json({
+                success: false,
+                message: "Password reset is available only for administrator accounts",
+            });
         }
 
         const resetOTP = Math.floor(100000 + Math.random() * 900000).toString();
@@ -180,9 +186,13 @@ export const forgotPassword = async (req, res) => {
     } catch (err) {
         res.status(500).json({ success: false, message: err.message });
     }
-}
+};
 
-export const resetPassword = async (req, res) => {
+export const forgotPassword = (req, res) => handleForgotPassword(req, res);
+export const adminForgotPassword = (req, res) =>
+    handleForgotPassword(req, res, "admin");
+
+const handleResetPassword = async (req, res, requiredRole = null) => {
     try {
         const { email, otp, newPassword } = req.body;
 
@@ -199,6 +209,12 @@ export const resetPassword = async (req, res) => {
         if (!user) {
             return res.status(400).json({ success: false, message: "Invalid or expired OTP" });
         }
+        if (requiredRole && user.role !== requiredRole) {
+            return res.status(403).json({
+                success: false,
+                message: "Password reset is available only for administrator accounts",
+            });
+        }
 
         const hashedPassword = await bcrypt.hash(newPassword, 10);
         user.password = hashedPassword;
@@ -213,4 +229,8 @@ export const resetPassword = async (req, res) => {
     } catch (err) {
         res.status(500).json({ success: false, message: err.message });
     }
-}
+};
+
+export const resetPassword = (req, res) => handleResetPassword(req, res);
+export const adminResetPassword = (req, res) =>
+    handleResetPassword(req, res, "admin");

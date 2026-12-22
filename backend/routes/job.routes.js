@@ -1,5 +1,5 @@
 import express from "express";
-import { createJob, getAllJobs, getJobById, getJobsByAdmin, updateJob, deleteJob, getDashboardStats, closeJob } from "../controllers/job.controller.js";
+import { createJob, getAllJobs, getJobById, getJobsByAdmin, updateJob, deleteJob, getDashboardStats, closeJob, reactivateJob } from "../controllers/job.controller.js";
 import { authMiddleware, authorize } from "../middleware/authMiddleware.js";
 import { upload } from "../middleware/uploadMiddleware.js";
 
@@ -13,5 +13,6 @@ jobRouter.get("/:id", getJobById);
 jobRouter.put("/:id", authMiddleware, authorize("admin"), upload.single("companyLogo"), updateJob);
 jobRouter.delete("/:id", authMiddleware, authorize("admin"), deleteJob);
 jobRouter.patch("/:id/close", authMiddleware, authorize("admin"), closeJob);
+jobRouter.patch("/:id/reactivate", authMiddleware, authorize("admin"), reactivateJob);
 
 export default jobRouter;

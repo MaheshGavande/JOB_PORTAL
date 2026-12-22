@@ -1,6 +1,7 @@
 import Application from "../models/application.model.js";
 import Job from "../models/job.model.js";
 import User from "../models/user.model.js";
+import mongoose from "mongoose";
 
 //apply for a job
 export const applyJob = async (req, res) => {
@@ -12,9 +13,12 @@ export const applyJob = async (req, res) => {
             return res.status(400).json({ success: false, message: "Job ID is required" });
         }
         //check job exists
-        const job = await Job.findById(jobId);
+        const job = await Job.findOne({ _id: jobId, status: "active" });
         if (!job) {
-            return res.status(404).json({ success: false, message: "Job not found" });
+            return res.status(404).json({
+                success: false,
+                message: "Job not found or no longer active",
+            });
         }
 
         // Check if user's profile is complete
@@ -65,6 +69,7 @@ export const getApplicants = async (req, res) => {
                     applicationId: app._id,
                     ...app.user._doc,
                     appliedDate: app.createdAt,
+                    status: app.status,
                     resume: app.user.resume || ""
                 })),
         });
@@ -128,6 +133,53 @@ export const cancelApplication = async (req, res) => {
         });
     } catch (error) {
         console.error("Error cancelling application:", error);
+        return res.status(500).json({ success: false, message: "Server error" });
+    }
+};
+
+// Accept or reject a pending application (admin only)
+export const updateApplicationStatus = async (req, res) => {
+    try {
+        const { applicationId } = req.params;
+        const { status } = req.body;
+
+        if (!mongoose.isValidObjectId(applicationId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid application ID",
+            });
+        }
+
+        if (!["accepted", "rejected"].includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Status must be accepted or rejected",
+            });
+        }
+
+        const application = await Application.findOneAndUpdate(
+            { _id: applicationId, status: "pending" },
+            { $set: { status } },
+            { new: true, runValidators: true },
+        );
+
+        if (!application) {
+            const exists = await Application.exists({ _id: applicationId });
+            return res.status(exists ? 409 : 404).json({
+                success: false,
+                message: exists
+                    ? "This application has already been reviewed"
+                    : "Application not found",
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: `Application ${status} successfully`,
+            application,
+        });
+    } catch (error) {
+        console.error("Error updating application status:", error);
         return res.status(500).json({ success: false, message: "Server error" });
     }
 };

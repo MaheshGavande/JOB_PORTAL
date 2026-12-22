@@ -238,7 +238,7 @@ export const getJobsByAdmin = async (req, res) => {
 
 export const getJobById = async (req, res) => {
     try {
-        const job = await Job.findById(req.params.id);
+        const job = await Job.findOne({ _id: req.params.id, status: "active" });
         if (!job) {
             return res.status(404).json({ success: false, message: "Job not found" });
         }
@@ -387,6 +387,34 @@ export const closeJob = async (req, res) => {
         });
     } catch (error) {
         console.error("Error closing job:", error);
+        return res.status(500).json({ success: false, message: error.message || "Server error" });
+    }
+};
+
+export const reactivateJob = async (req, res) => {
+    try {
+        const job = await Job.findById(req.params.id);
+
+        if (!job) {
+            return res.status(404).json({ success: false, message: "Job not found" });
+        }
+        if (job.status !== "closed") {
+            return res.status(400).json({ success: false, message: "Job is already active" });
+        }
+
+        const { deletedCount = 0 } = await Application.deleteMany({ job: job._id });
+        job.status = "active";
+        job.postDate = new Date();
+        await job.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Job reactivated and existing applications removed",
+            deletedApplications: deletedCount,
+            job,
+        });
+    } catch (error) {
+        console.error("Error reactivating job:", error);
         return res.status(500).json({ success: false, message: error.message || "Server error" });
     }
 };
