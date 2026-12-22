@@ -16,29 +16,7 @@ import { bannerStyles as s } from "../../assets/dummyStyles";
 /* --- LottieLogo component (unchanged except style references) --- */
 const LottieLogo = ({ src, size = 56, initials = "TV" }) => {
   const containerRef = useRef(null);
-  const [preview, setPreview] = useState(null);
   const [playerReady, setPlayerReady] = useState(false);
-  const [attemptedPreview, setAttemptedPreview] = useState(false);
-
-  useEffect(() => {
-    if (!src || !src.startsWith("http") || attemptedPreview) return;
-    let cancelled = false;
-    const tryPreview = async () => {
-      try {
-        const pngUrl = src.replace(/\.lottie(\?.*)?$/i, ".png");
-        const resp = await fetch(pngUrl, { method: "HEAD" });
-        if (!cancelled && resp.ok) setPreview(pngUrl);
-      } catch (e) {
-        // ignore
-      } finally {
-        setAttemptedPreview(true);
-      }
-    };
-    tryPreview();
-    return () => {
-      cancelled = true;
-    };
-  }, [src, attemptedPreview]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -73,15 +51,6 @@ const LottieLogo = ({ src, size = 56, initials = "TV" }) => {
 
   return (
     <div style={s.logoWrapper(size)} className="logo-wrapper">
-      {preview && (
-        <img
-          src={preview}
-          alt="preview"
-          className="absolute inset-0 w-full h-full object-cover"
-          style={{ ...s.logoPreviewImg, opacity: playerReady ? 0 : 1 }}
-        />
-      )}
-
       <div
         aria-hidden
         style={{ ...s.logoBlurOverlay, opacity: playerReady ? 0 : 1 }}

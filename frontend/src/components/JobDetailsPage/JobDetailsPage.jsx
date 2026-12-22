@@ -1,5 +1,5 @@
 import { API_URL } from "../../config/api";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import {
   MapPin,
@@ -33,42 +33,59 @@ const JobDetailPage = () => {
     }
   });
 
-  useEffect(() => {
-    const fetchJob = async () => {
-      setLoading(true);
-      try {
-        const res = await fetch(`${API_URL}/api/job/${id}`);
-        const data = await res.json();
-        if (data.success) {
-          const bJob = data.job;
-          setJob({
-            id: bJob._id,
-            role: bJob.roleName,
-            company: bJob.companyName,
-            techStack: bJob.techStack,
-            location: bJob.location,
-            experience: bJob.experience,
-            salary: bJob.salary,
-            salaryType: (bJob.salaryType || "").replace("/", "") || "month",
-            category: bJob.category,
-            jobType: bJob.jobType,
-            logo: normalizeAssetUrl(bJob.companyLogo),
-            datePosted: bJob.postDate || bJob.createdAt,
-            overview: bJob.overview,
-            responsibilities: bJob.responsibilities,
-            jobCriteria: bJob.jobCriteria,
-            education: bJob.education,
-            openings: bJob.openings,
-          });
-        }
-      } catch (error) {
-        console.error("Error fetching job details:", error);
-      } finally {
-        setLoading(false);
+  const fetchJob = useCallback(async (showLoading = false) => {
+    if (showLoading) setLoading(true);
+    try {
+      const res = await fetch(`${API_URL}/api/job/${id}`);
+      const data = await res.json();
+      if (res.status === 404) {
+        setJob(null);
+        return;
       }
-    };
-    fetchJob();
+      if (data.success) {
+        const bJob = data.job;
+        setJob({
+          id: bJob._id,
+          role: bJob.roleName,
+          company: bJob.companyName,
+          techStack: bJob.techStack,
+          location: bJob.location,
+          experience: bJob.experience,
+          salary: bJob.salary,
+          salaryType: (bJob.salaryType || "").replace("/", "") || "month",
+          category: bJob.category,
+          jobType: bJob.jobType,
+          logo: normalizeAssetUrl(bJob.companyLogo),
+          datePosted: bJob.postDate || bJob.createdAt,
+          overview: bJob.overview,
+          responsibilities: bJob.responsibilities,
+          jobCriteria: bJob.jobCriteria,
+          education: bJob.education,
+          openings: bJob.openings,
+        });
+      }
+    } catch (error) {
+      console.error("Error fetching job details:", error);
+    } finally {
+      if (showLoading) setLoading(false);
+    }
   }, [id]);
+
+  useEffect(() => {
+    const refreshWhenVisible = () => {
+      if (!document.hidden) fetchJob();
+    };
+    fetchJob(true);
+    const refreshInterval = window.setInterval(() => {
+      if (!document.hidden) fetchJob();
+    }, 30000);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+
+    return () => {
+      clearInterval(refreshInterval);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [fetchJob]);
 
   const toggleSaveJob = () => {
     if (!job) return;

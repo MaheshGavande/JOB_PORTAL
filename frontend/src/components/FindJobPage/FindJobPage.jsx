@@ -1,5 +1,5 @@
 import { API_URL } from "../../config/api";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
   Search,
@@ -396,8 +396,8 @@ const FindJobPage = () => {
     return () => window.removeEventListener("storage", handler);
   }, []);
 
-  const fetchJobs = async () => {
-    setLoading(true);
+  const fetchJobs = useCallback(async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     try {
       const params = new URLSearchParams();
 
@@ -414,9 +414,7 @@ const FindJobPage = () => {
       if (filters.minSalary) params.append("minSalary", filters.minSalary);
       if (filters.maxSalary) params.append("maxSalary", filters.maxSalary);
 
-      const res = await fetch(
-        `${API_URL}/api/job?${params.toString()}`,
-      );
+      const res = await fetch(`${API_URL}/api/job?${params.toString()}`);
       const data = await res.json();
 
       if (data.success) {
@@ -446,16 +444,28 @@ const FindJobPage = () => {
     } catch (error) {
       console.error("Error fetching jobs:", error);
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
-  };
+  }, [filters, searchTerm]);
 
   useEffect(() => {
+    const refreshWhenVisible = () => {
+      if (!document.hidden) fetchJobs(false);
+    };
     const timer = setTimeout(() => {
       fetchJobs();
     }, 500);
-    return () => clearTimeout(timer);
-  }, [searchTerm, filters]);
+    const refreshInterval = window.setInterval(() => {
+      if (!document.hidden) fetchJobs(false);
+    }, 30000);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+
+    return () => {
+      clearTimeout(timer);
+      clearInterval(refreshInterval);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [fetchJobs]);
 
   useEffect(() => {
     let result = [...jobs];
